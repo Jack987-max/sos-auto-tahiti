@@ -620,8 +620,10 @@
   try { session = sessionStorage.getItem('sos_visite') || ''; } catch (e) {}
   if (!session) { session = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); try { sessionStorage.setItem('sos_visite', session); } catch (e) {} }
   var etapesNotees = {};
+  // Robots (Facebook, Google, apercus de liens) : ni statistiques, ni alertes
+  var estRobot = /bot|crawler|spider|webindexer|facebookexternalhit|facebookcatalog|preview|lighthouse|headless|slurp|bingpreview|embedly|whatsapp\//i.test(navigator.userAgent);
   function noter(etape, detail) {
-    if (etapesNotees[etape]) return;
+    if (estRobot || etapesNotees[etape]) return;
     etapesNotees[etape] = 1;
     try {
       fetch(APP_URL, { method: 'POST', keepalive: true, body: JSON.stringify({ action: 'etape', data: { session: session, etape: etape, appareil: estMobile() ? 'mobile' : 'ordinateur', detail: detail || '' } }) }).catch(function() {});
@@ -631,7 +633,7 @@
   // ---------- Signalement des erreurs rencontrees par les visiteurs ----------
   var nbSignalements = 0;
   function signalerErreur(ou, message) {
-    if (++nbSignalements > 5) return;
+    if (estRobot || ++nbSignalements > 5) return;
     try {
       fetch(APP_URL, { method: 'POST', keepalive: true, body: JSON.stringify({ action: 'signalerErreur', data: {
         ou: 'v3 ' + String(ou || ''), message: String(message || '').slice(0, 300), navigateur: navigator.userAgent, largeur: window.innerWidth } }) }).catch(function() {});
@@ -784,14 +786,17 @@
   function estRdp(p) { return /recherche.*panne/.test(sansAccent(p.nom)) || tuileDe(p) === 'Recherche de panne'; }
   function prestaParId(id) { return D.prestations.filter(function(p) { return p.id === id; })[0]; }
   function choisies() { return D ? D.prestations.filter(function(p) { return S.ids.indexOf(p.id) !== -1; }) : []; }
+  function rang0(p) { var n = parseInt(String(p.id).replace(/\D/g, ''), 10); return isNaN(n) ? 9999 : n; }
   function tuiles() {
     var g = {};
     D.prestations.forEach(function(p) { var t = tuileDe(p); if (t) (g[t] = g[t] || []).push(p); });
-    return Object.keys(g).sort(function(a, b) {
-      var ia = ORDRE_TUILES.indexOf(a), ib = ORDRE_TUILES.indexOf(b);
-      if (ia === -1) ia = 99; if (ib === -1) ib = 99;
-      return ia - ib || a.localeCompare(b, 'fr');
-    }).map(function(t) { return { nom: t, prest: g[t] }; });
+    // Ordre d'affichage = ordre des ID du Sheet (P01, P02...) : le plus petit ID de chaque tuile
+    var rang = function(t) {
+      return Math.min.apply(null, g[t].map(function(p) { var n = parseInt(String(p.id).replace(/\D/g, ''), 10); return isNaN(n) ? 9999 : n; }));
+    };
+    Object.keys(g).forEach(function(t) { g[t].sort(function(x, y) { return rang0(x) - rang0(y); }); });
+    return Object.keys(g).sort(function(a, b) { return rang(a) - rang(b) || a.localeCompare(b, 'fr'); })
+      .map(function(t) { return { nom: t, prest: g[t] }; });
   }
   function rdpPrestation() { return D ? D.prestations.filter(function(p) { return tuileDe(p) && estRdp(p); })[0] : null; }
   function basculer(id) {
