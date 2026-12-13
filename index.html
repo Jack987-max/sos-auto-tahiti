@@ -820,13 +820,31 @@
     var c = D.prixPieces.filter(function(x) { return x.prestationId === pid && n(x.marque) === n(S.marque) && n(x.modele) === n(S.modele); });
     var exact = v ? c.filter(function(x) { return x.version && n(x.version) === n(v); })[0] : null;
     var gen = c.filter(function(x) { return !x.version; })[0];
-    var choix = exact || gen;
-    return choix ? Math.round(choix.prix) : null;
+    var val = function(k) { return exact && exact[k] != null ? Math.round(exact[k]) : (gen && gen[k] != null ? Math.round(gen[k]) : null); };
+    return val('prix');
+  }
+  /** Main-d'oeuvre exacte du modele choisi (colonne « Prix MO vente TTC » de Prix_Pieces), ou null : la categorie sert en secours. */
+  function prixMoExact(pid) {
+    if (S.hors || !S.marque || !S.modele || !D.prixPieces) return null;
+    var n = function(s) { return String(s || '').trim().toLowerCase(); };
+    var v = versionChoisie();
+    var c = D.prixPieces.filter(function(x) { return x.prestationId === pid && n(x.marque) === n(S.marque) && n(x.modele) === n(S.modele); });
+    var exact = v ? c.filter(function(x) { return x.version && n(x.version) === n(v); })[0] : null;
+    var gen = c.filter(function(x) { return !x.version; })[0];
+    return exact && exact.mo != null ? Math.round(exact.mo) : (gen && gen.mo != null ? Math.round(gen.mo) : null);
+  }
+  function moPrestation(p, coef) {
+    if (prixFixe(p)) return Math.round(p.prixForfait);
+    var mo = prixMoExact(p.id);
+    return mo !== null ? mo : Math.round(p.prixForfait * coef);
   }
   function prixPrestation(p, coef) {
     if (prixFixe(p)) coef = 1;   // meme prix quelle que soit la voiture
     var e = prixPieceExact(p.id);
-    return e !== null ? Math.round(p.prixForfait * coef) + e : Math.round((p.prixForfait + p.prixPieces) * coef);
+    var mo = prixFixe(p) ? null : prixMoExact(p.id);
+    if (e !== null) return moPrestation(p, coef) + e;
+    if (mo !== null) return mo + Math.round(p.prixPieces * coef);
+    return Math.round((p.prixForfait + p.prixPieces) * coef);
   }
   function photoRequise() { return choisies().some(function(p) { return p.photoRequise; }); }
   function besoinMoteur() { return choisies().some(infosMoteur); }
@@ -842,7 +860,7 @@
     var exactes = {};
     prest.forEach(function(p) { exactes[p.id] = prixPieceExact(p.id); });
     var cDe = function(p) { return prixFixe(p) ? 1 : coef; };
-    var forfaits = Math.round(somme(prest, function(p) { return p.prixForfait * cDe(p); }));
+    var forfaits = somme(prest, function(p) { return moPrestation(p, cDe(p)); });   // MO du modele, sinon categorie
     var pieces = Math.round(somme(prest.filter(function(p) { return exactes[p.id] === null; }), function(p) { return p.prixPieces * cDe(p); }))
       + somme(prest.filter(function(p) { return exactes[p.id] !== null; }), function(p) { return exactes[p.id]; });
     var lignes = prest.map(function(p) { return { nom: p.nom, montant: prixPrestation(p, coef) }; });
@@ -925,6 +943,8 @@
   function prixTuile(t) {
     var cm = coefMin();
     var min = Math.min.apply(null, t.prest.map(function(p) { return prixPrestation(p, cm); }));
+    // Prix « des » valide par le gerant (onglet Prix_Des) : affiche tant qu'aucun vehicule n'est choisi
+    if (D.prixDes && D.prixDes[t.nom] > 0 && !vehCourant()) min = Number(D.prixDes[t.nom]);
     var des = true;   // le deplacement s'ajoute toujours : prix de depart
     var txt = (des ? 'dès ' : '') + xpf(min);
     if (t.prest.some(estRdp)) txt += ', déduit si réparation';
