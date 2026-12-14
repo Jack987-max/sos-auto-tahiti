@@ -290,7 +290,7 @@
         <a href="#faq">FAQ</a>
         <a class="btn-plein" href="#haut">Réserver</a>
       </nav>
-      <a class="btn-wa" href="https://wa.me/68987046172" target="_blank" rel="noopener">
+      <a class="btn-wa" href="https://wa.me/68987005350" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
     </div>
   </header>
@@ -546,7 +546,7 @@
         <details><summary>La recherche de panne est-elle payante&nbsp;?</summary><p>Oui, c'est un forfait. Il est déduit si vous faites la réparation avec nous.</p></details>
         <details><summary>Où intervenez-vous&nbsp;?</summary><p>Partout sur Tahiti, Nui et Iti, à domicile ou au travail. Pas dans les autres îles. Il faut simplement un endroit où la voiture peut être garée en sécurité, sur un sol plat.</p></details>
         <details><summary>Comment je paie&nbsp;?</summary><p>Par carte bancaire uniquement, après l'intervention. Pour des raisons de sécurité, nos techniciens ne transportent pas d'espèces. La facture vous est envoyée par email.</p></details>
-        <details><summary>Je dois annuler ou décaler mon rendez-vous&nbsp;?</summary><p>Prévenez-nous dès que possible sur WhatsApp au +689 87 04 61 72 ou par email : on vous propose un autre créneau.</p></details>
+        <details><summary>Je dois annuler ou décaler mon rendez-vous&nbsp;?</summary><p>Prévenez-nous dès que possible sur WhatsApp au +689 87 00 53 50 ou par email : on vous propose un autre créneau.</p></details>
       </div>
     </section>
 
@@ -556,7 +556,7 @@
         <a href="mentions-legales.html">Mentions légales</a>
         <a href="mentions-legales.html#donnees">Données personnelles</a>
         <a href="mentions-legales.html#conditions">Conditions de service</a>
-        <a href="https://wa.me/68987046172" target="_blank" rel="noopener">WhatsApp +689 87 04 61 72</a>
+        <a href="https://wa.me/68987005350" target="_blank" rel="noopener">WhatsApp +689 87 00 53 50</a>
         <a href="mailto:sos.auto.tahiti@gmail.com">sos.auto.tahiti@gmail.com</a>
       </div>
     </footer>
@@ -568,7 +568,7 @@
   // Adresse du serveur (Google Apps Script) : la meme que le site actuel
   var APP_URL = 'https://script.google.com/macros/s/AKfycbwsIClAvm5xMrrp3f3IhmhDx3fPElaGno1qSso9LJNWzlxQ-rvX_WdjBwJqgLAEVw03zg/exec';
   var TZ = 'Pacific/Tahiti';
-  var WA = '68987046172';
+  var WA = '68987005350';
   var CLE_MEMOIRE = 'sos_auto_init_v6';
   var ORDRE_TUILES = ['Vidange', 'Freins', 'Batterie', 'Suspension', 'Recherche de panne', 'Diagnostic'];
   var SYMPTOMES = ['Ne démarre pas', 'Voyant allumé', 'Bruit au freinage', 'Perte de puissance', 'Fumée', 'Chauffe', 'Vibrations', 'Fuite', 'Bruit bizarre', 'Autre'];
@@ -1643,7 +1643,7 @@
     var z = function(d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
     var google = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titre)
       + '&dates=' + z(debut) + '/' + z(fin) + '&location=' + encodeURIComponent(lieu)
-      + '&details=' + encodeURIComponent('Heure d\'arrivée du mécanicien. WhatsApp : +689 87 04 61 72');
+      + '&details=' + encodeURIComponent('Heure d\'arrivée du mécanicien. WhatsApp : +689 87 00 53 50');
     var ics = APP_URL + '?action=ics&debut=' + encodeURIComponent(debut.toISOString()) + '&fin=' + encodeURIComponent(fin.toISOString())
       + '&titre=' + encodeURIComponent(titre) + '&lieu=' + encodeURIComponent(lieu);
     var ua = navigator.userAgent;
